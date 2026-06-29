@@ -12,8 +12,6 @@
 
 > A production-ready, SaaS-style AI Interview Agent that analyzes your resume, generates personalized interview questions, conducts Technical & HR rounds, and delivers intelligent feedback — all powered by AI. Built with the **MERN Stack**.
 
-🚀 **Live Demo:** _Coming Soon_
-🐙 **GitHub:** _Coming Soon_
 
 ---
 
