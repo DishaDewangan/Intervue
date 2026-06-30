@@ -7,10 +7,12 @@
 ![Redux](https://img.shields.io/badge/Redux-Toolkit-764ABC?style=flat&logo=redux)
 ![Firebase](https://img.shields.io/badge/Firebase-Google%20Auth-FFCA28?style=flat&logo=firebase)
 ![Razorpay](https://img.shields.io/badge/Razorpay-Payments-02042B?style=flat&logo=razorpay)
-![Framer](https://img.shields.io/badge/Framer-Motion-0055FF?style=flat&logo=framer)
+![Motion](https://img.shields.io/badge/Motion-Animations-0055FF?style=flat&logo=framer)
 ![Render](https://img.shields.io/badge/Deployed-Render-46E3B7?style=flat&logo=render)
 
-> A production-ready, SaaS-style AI Interview Agent that analyzes your resume, generates personalized interview questions, conducts Technical & HR rounds with real-time voice interaction, and delivers intelligent feedback — all powered by AI. Built with the **MERN Stack**.
+> An AI Interview Agent that analyzes your resume, generates personalized interview questions, conducts Technical & HR rounds with voice or text interaction, and delivers AI-scored feedback — built with the **MERN Stack**.
+>
+> Note: the app is branded **"InterviewIQ.AI"** throughout the UI (navbar, page title, footer, checkout). "Intervue" is the repository name.
 
 ---
 
@@ -25,65 +27,64 @@
 - [Setup & Installation](#setup--installation)
 - [Deployment](#deployment)
 - [Key Implementations](#key-implementations)
+- [Known Limitations / Not Yet Implemented](#known-limitations--not-yet-implemented)
 
 ---
 
 ## 📖 Overview
 
-**Intervue** is a next-generation AI Interview Agent built from scratch using the MERN stack. It goes far beyond a basic CRUD app — users upload their resume (PDF), and the AI analyzes it to generate tailored interview questions for both Technical and HR rounds. Interviews are conducted through a smart voice-driven flow with adaptive difficulty, real-time timing, and confidence tracking. A credit-based monetization system powered by Razorpay allows users to purchase access, making it a fully functional SaaS product ready for real-world deployment.
+**Intervue** is an AI Interview Agent built with the MERN stack. Users can optionally upload a resume (PDF), which the AI parses to extract role, experience, skills, and projects. Based on the selected role, experience, and interview mode (Technical or HR), the AI generates 5 interview questions with escalating difficulty. Candidates answer by voice (via the Web Speech API) or by typing, each question is timed, and the AI scores every answer on confidence, communication, and correctness. A credit-based system gates interview creation, with additional credits purchasable through Razorpay.
 
 ---
 
 ## ✨ Features
 
 ### 👤 For Users
-- Upload resume in **PDF format** for AI analysis
+- Optionally upload a resume in **PDF format** for AI analysis (role, experience, skills, and projects are auto-extracted and pre-filled)
 - Select **role & experience level** so the AI adjusts question difficulty accordingly
-- Receive **AI-generated interview questions** tailored to your resume and selected role
-- Practice both **Technical and HR interview rounds**
-- Answer via **voice or text**, with dynamic AI follow-up questions based on your responses
-- **Timer-based simulation** for each question to replicate real interview pressure
-- Get **intelligent AI feedback** after each session, including a downloadable PDF report
-- View complete **interview history and analytics** with performance graphs and topic-wise breakdowns
+- Receive **5 AI-generated interview questions** with escalating difficulty (easy → easy → medium → medium → hard) and per-question time limits
+- Practice **Technical or HR interview rounds**
+- Answer via **voice (speech-to-text) or typed text**
+- **Timer-based simulation** per question (auto-submits as "not evaluated" if time runs out)
+- Get **AI feedback after every answer**, plus a downloadable PDF report at the end of the session
+- View complete **interview history** and a per-session **analytics dashboard** with a score-by-question performance chart
 - Track current **credit balance** directly from the navbar
-- Purchase **credits via Razorpay** to unlock sessions
+- Purchase **credits via Razorpay** to keep taking interviews
 
 ### 🤖 AI Capabilities
-- **Resume analysis** using OpenRouter AI integration
-- **Context-aware question generation** based on resume content and selected role/experience
-- **AI Answer Evaluation** — scores communication, technical accuracy, and confidence
-- **Confidence Detection** — basic tone and voice analysis insights during voice answers
-- **Dynamic follow-up questions** generated based on the candidate's previous answers
-- Supports multi-step interview flow (Setup → Interview → Report)
+- **Resume parsing** (pdfjs-dist text extraction) + structured analysis via the **OpenRouter API** (`openai/gpt-4o-mini`)
+- **Context-aware question generation** based on resume content, selected role, experience, and mode
+- **AI Answer Evaluation** — each answer is scored 0–10 on confidence, communication, and correctness, based on the transcribed/typed text, with short natural-language feedback
+- Supports a guided multi-step interview flow (Setup → Interview → Report)
 
 ### 🎙️ Interview Modes
-- **HR Interview Mode** — behavioral and communication-based evaluation
-- **Technical Mode** — deep technical questioning based on the selected role
-- **Resume-Based Interview** — project-specific questions generated from the uploaded resume
-- **Smart Voice Interview** — speech-driven Q&A with live response capture and a visible countdown timer per question
+- **HR Interview Mode** — behavioral and communication-based questions
+- **Technical Mode** — role-specific technical questions
+- **Smart Voice Interview** — the AI speaks each question aloud (Web Speech Synthesis) and the candidate can respond by voice (live transcription) or by typing, with a visible countdown timer per question
+
+> Resume content, when provided, is folded into whichever mode (HR/Technical) you pick — it is not a separate selectable third mode.
 
 ### 📊 Reports & Analytics
-- **Downloadable PDF Report** detailing strengths, weaknesses, and improvement insights
-- **History & Analytics dashboard** to track progress over time with performance graphs and topic analysis
+- **Downloadable PDF Report** (generated client-side) showing final score, the three skill scores, AI advice, and a per-question table
+- **History dashboard** listing past sessions with role, experience, mode, score, and status
+- **Per-session analytics page** with a score-by-question area chart and per-question feedback breakdown
 
 ### 💳 Credit-Based System
-- Users start with a limited number of free credits
+- New users start with **100 free credits**
 - Live credit balance displayed in the navbar at all times
-- Additional credits purchasable via **Razorpay payment gateway**
-- Each interview session consumes credits, enabling SaaS monetization
+- Generating a new interview (5 questions) costs **50 credits**, with a minimum balance check before generation
+- Additional credits purchasable via **Razorpay** (Starter Pack: ₹100 → 150 credits, Pro Pack: ₹500 → 650 credits)
 
 ### 🔐 Authentication & Security
-- One-click **Firebase Google Authentication**
-- JWT-based middleware for protected API routes
-- Role-based access control
-- Secure session management
+- One-click **Firebase Google Authentication** (client-side popup sign-in; the resulting name/email is sent to the backend to create or fetch the user)
+- **JWT-based middleware** (`isAuth`) protecting interview, user, and payment routes, with the token stored in an HTTP cookie
+- Razorpay payments are verified server-side via HMAC-SHA256 signature check before credits are added
 
 ### 🎨 UI / UX
-- Smooth, production-grade animations with **Framer Motion**
-- Clean and modern responsive design with **Tailwind CSS**
-- Multi-step interview flow (Role Selection → Voice Interview → Timed Simulation → Report) with intuitive UX
-- Live interview status panel showing current question count, total questions, and countdown timer
-- Mobile-friendly across all screen sizes
+- Smooth animations with the **Motion** library (the modern package for what was Framer Motion)
+- Clean, responsive design with **Tailwind CSS**
+- Multi-step interview flow (Setup → Voice Interview → Report) with intuitive UX
+- Live interview status panel showing current question count, total questions, and a countdown timer
 
 ---
 
@@ -91,14 +92,14 @@
 
 | Layer | Technology |
 |-------|------------|
-| **Frontend** | React.js (Vite), Redux Toolkit, React Router, Tailwind CSS, Framer Motion, Axios |
+| **Frontend** | React.js (Vite), Redux Toolkit, React Router, Tailwind CSS, Motion, Axios, Recharts, react-circular-progressbar |
 | **Backend** | Node.js, Express.js, Mongoose, JWT, Multer |
 | **Database** | MongoDB |
-| **Auth** | Firebase (Google OAuth) |
-| **AI** | OpenRouter API (Resume Analysis + Question Generation + Answer Evaluation) |
-| **Voice** | Web Speech API / voice capture for spoken answers and tone-based confidence detection |
-| **Reports** | PDF generation for downloadable interview reports |
-| **Payments** | Razorpay (Credit Purchase) |
+| **Auth** | Firebase (Google OAuth, client-side only) |
+| **AI** | OpenRouter API — `openai/gpt-4o-mini` (resume parsing, question generation, answer scoring) |
+| **Voice** | Browser Web Speech API — `SpeechSynthesis` for AI questions/feedback, `webkitSpeechRecognition` for transcribing spoken answers (Chromium-based browsers only) |
+| **Reports** | Client-side PDF generation with `jsPDF` + `jspdf-autotable` (no backend PDF endpoint) |
+| **Payments** | Razorpay (order creation + signature-verified credit purchase) |
 | **Deployment** | Render |
 
 ---
@@ -109,18 +110,20 @@
 Intervue/
 │
 ├── server/
-│   ├── controllers/       # Route logic (user, interview, payment, report)
-│   ├── middleware/        # isAuth guard, Multer file upload
-│   ├── models/            # Mongoose schemas (User, Interview, Session)
-│   ├── routes/            # API route definitions
-│   ├── utils/             # OpenRouter config, PDF generator, helpers
+│   ├── controllers/       # auth, user, interview, payment route logic
+│   ├── middlewares/       # isAuth (JWT guard), multer (resume upload)
+│   ├── models/            # Mongoose schemas: User, Interview, Payment
+│   ├── routes/            # auth, user, interview, payment route definitions
+│   ├── config/            # connectDb.js (MongoDB), token.js (JWT signing)
+│   ├── services/          # openRouter.service.js (AI calls), razorpay.service.js
 │   └── index.js           # Server entry point
 │
 ├── client/
 │   ├── src/
-│   │   ├── components/    # Reusable UI (Navbar, Footer, StepCards, Timer, VoiceInput)
-│   │   ├── redux/         # Redux store & slices (auth, interview, credits)
-│   │   ├── pages/         # Route-level pages (Home, Interview, Pricing, History, Report)
+│   │   ├── components/    # Navbar, Footer, AuthModel, Step1SetUp, Step2Interview, Step3Report, Timer
+│   │   ├── redux/         # store.js + a single userSlice (holds user + credits)
+│   │   ├── pages/         # Home, Auth, InterviewPage, InterviewHistory, InterviewReport, Pricing
+│   │   ├── utils/         # firebase.js (client Firebase config)
 │   │   └── App.jsx
 │   └── package.json
 │
@@ -132,28 +135,27 @@ Intervue/
 ## 🔄 Project Pipeline
 
 ```
-User visits Intervue
+User visits Intervue (InterviewIQ.AI)
        ↓
-Firebase Google Sign-In (JWT issued)
+Firebase Google Sign-In (popup) → backend issues JWT cookie
        ↓
-Credit Check (Free / Purchased via Razorpay) — balance shown in navbar
+Credit Check — balance shown in navbar, 50 credits required per interview
        ↓
 ┌────────────────────────────────────────────────────────┐
 │  Step 1: Setup                                          │
-│  Select Role & Experience → Upload Resume (PDF)         │
-│  → AI Analyzes Resume                                    │
+│  Select Role & Experience → (Optional) Upload Resume     │
+│  → AI Extracts Role/Experience/Skills/Projects            │
 │                ↓                                         │
-│  Step 2: Interview (HR / Technical / Resume-Based)       │
-│  AI Generates Questions → Voice or Text Answer            │
-│  → Timer-Based Simulation per Question                   │
-│  → AI Dynamic Follow-ups → Confidence Detection            │
+│  Step 2: Interview (HR or Technical)                      │
+│  AI Generates 5 Questions (easy→hard) → Voice or Text     │
+│  → Per-Question Timer → AI Scores Each Answer              │
 │                ↓                                         │
 │  Step 3: Report                                          │
-│  AI Feedback + Score + Downloadable PDF Report            │
+│  Aggregated Score + Skill Breakdown + Downloadable PDF     │
 │  → Saved to History & Analytics                          │
 └────────────────────────────────────────────────────────┘
        ↓
-Redux State persisted across all pages
+Redux holds the logged-in user (incl. credits) across pages
        ↓
 MongoDB ← REST API → React UI
        ↓
@@ -164,22 +166,23 @@ OpenRouter (AI) + Razorpay (Credits) + Firebase (Auth)
 
 ## 🔌 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/v1/user/google-auth` | Firebase Google sign-in |
-| GET | `/api/v1/user/me` | Get current authenticated user |
-| POST | `/api/v1/interview/analyze` | Upload resume & get AI analysis |
-| POST | `/api/v1/interview/create` | Create new interview session (role, experience, mode) |
-| POST | `/api/v1/interview/answer` | Submit a voice/text answer & receive AI follow-up |
-| POST | `/api/v1/interview/feedback` | Get AI feedback and confidence scoring on answers |
-| GET | `/api/v1/interview/report/:id` | Get detailed interview report |
-| GET | `/api/v1/interview/report/:id/pdf` | Download interview report as PDF |
-| GET | `/api/v1/interview/history` | Get user's interview history & analytics |
-| POST | `/api/v1/payment/order` | Create Razorpay credit order |
-| POST | `/api/v1/payment/verify` | Verify payment & add credits |
-| GET | `/api/v1/payment/credits` | Get user's current credit balance |
+All routes are mounted without an `/api/v1` prefix.
 
-> 10+ REST API endpoints total across User, Interview, and Payment routes.
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST | `/api/auth/google` | — | Create/fetch user from Firebase name+email, issues JWT cookie |
+| GET | `/api/auth/logout` | — | Clear the auth cookie |
+| GET | `/api/user/current-user` | JWT | Get current authenticated user (includes credit balance) |
+| POST | `/api/interview/resume` | JWT | Upload resume (PDF, multipart `resume` field) & get AI analysis |
+| POST | `/api/interview/generate-questions` | JWT | Create a new interview session and generate 5 questions (costs 50 credits) |
+| POST | `/api/interview/submit-answer` | JWT | Submit an answer for a question index & get AI score/feedback |
+| POST | `/api/interview/finish` | JWT | Finalize the interview and compute aggregate scores |
+| GET | `/api/interview/get-interview` | JWT | Get the current user's interview history |
+| GET | `/api/interview/report/:id` | JWT | Get a single interview's detailed report |
+| POST | `/api/payment/order` | JWT | Create a Razorpay order for a credit pack |
+| POST | `/api/payment/verify` | JWT | Verify Razorpay signature and add credits |
+
+> 11 REST API endpoints total across Auth, User, Interview, and Payment routes. There is no separate "download report as PDF" or "get credits" endpoint — the PDF is built client-side, and credit balance comes back as part of `current-user`.
 
 ---
 
@@ -197,18 +200,16 @@ cd server
 npm install
 ```
 
-Create a `.env` file in the `server/` directory:
+Create a `.env` file in the `server/` directory (variable names must match exactly — these are what the code actually reads):
 ```env
 PORT=8000
-MONGO_URI=your_mongodb_connection_string
-SECRET_KEY=your_jwt_secret_key
+MONGODB_URL=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
 OPENROUTER_API_KEY=your_openrouter_api_key
 RAZORPAY_KEY_ID=your_razorpay_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-FIREBASE_PROJECT_ID=your_firebase_project_id
-FIREBASE_PRIVATE_KEY=your_firebase_private_key
-FIREBASE_CLIENT_EMAIL=your_firebase_client_email
 ```
+> Firebase credentials are **not** needed on the backend — Google sign-in is handled entirely client-side, and the backend just receives the resulting name/email.
 
 Start the backend:
 ```bash
@@ -223,12 +224,10 @@ npm install
 
 Create a `.env` file in the `client/` directory:
 ```env
-VITE_API_URL=http://localhost:8000/api/v1
+VITE_FIREBASE_APIKEY=your_firebase_api_key
 VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
-VITE_FIREBASE_API_KEY=your_firebase_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
 ```
+> Only these two variables are read via `import.meta.env`. The backend URL (`http://localhost:8000`) and the rest of the Firebase config (authDomain, projectId, storageBucket, messagingSenderId, appId) are currently hardcoded in `client/src/App.jsx` and `client/src/utils/firebase.js` — update those files directly if you need to point at a different backend or Firebase project.
 
 Start the frontend:
 ```bash
@@ -239,14 +238,11 @@ npm run dev
 
 ## 🚀 Deployment
 
-The application is deployed on **Render** (both frontend and backend).
-
-To deploy your own instance:
+To deploy your own instance on **Render**:
 1. Create a [Render](https://render.com) account
 2. Connect your GitHub repository
-3. Configure all environment variables in the Render dashboard
-4. Deploy `server/` and `client/` as separate services
-5. Update `VITE_API_URL` in the frontend `.env` to point to your live backend URL
+3. Deploy `server/` and `client/` as separate services, configuring the environment variables listed above on each
+4. Update the hardcoded `ServerUrl` in `client/src/App.jsx` to point to your live backend URL before building the frontend
 
 ---
 
@@ -254,27 +250,24 @@ To deploy your own instance:
 
 | Feature | Status |
 |---------|--------|
-| Firebase Google Authentication | ✅ |
-| JWT middleware-protected routes | ✅ |
-| Resume upload via Multer (PDF) | ✅ |
-| AI resume analysis (OpenRouter) | ✅ |
+| Firebase Google Authentication (client-side) | ✅ |
+| JWT cookie + middleware-protected routes | ✅ |
+| Resume upload via Multer (PDF, optional) | ✅ |
+| AI resume parsing (OpenRouter) | ✅ |
 | Role & experience-based question difficulty | ✅ |
-| AI interview question generation | ✅ |
-| Smart voice interview (speech-driven Q&A) | ✅ |
-| Dynamic AI follow-up questions | ✅ |
+| AI interview question generation (5 fixed questions/session) | ✅ |
+| Smart voice interview (Web Speech Synthesis + Recognition) | ✅ |
 | Timer-based interview simulation | ✅ |
-| Confidence detection (tone/voice analysis) | ✅ |
-| AI feedback & answer evaluation | ✅ |
-| Downloadable PDF report | ✅ |
-| Interview history & analytics dashboard | ✅ |
+| AI answer scoring (confidence/communication/correctness from text) | ✅ |
+| Downloadable PDF report (client-side, jsPDF) | ✅ |
+| Interview history & per-session analytics chart | ✅ |
 | Multi-step interview flow | ✅ |
 | Credit-based access system with live balance | ✅ |
-| Razorpay payment integration | ✅ |
-| Redux state management | ✅ |
-| Framer Motion animations | ✅ |
-| Protected routes | ✅ |
+| Razorpay payment integration with signature verification | ✅ |
+| Redux state management (single user slice) | ✅ |
+| Motion-based animations | ✅ |
+| JWT-protected routes | ✅ |
 | Responsive design | ✅ |
-| Production deployment on Render | ✅ |
 
 ---
 
