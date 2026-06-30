@@ -11,9 +11,6 @@
 ![Render](https://img.shields.io/badge/Deployed-Render-46E3B7?style=flat&logo=render)
 
 > An AI Interview Agent that analyzes your resume, generates personalized interview questions, conducts Technical & HR rounds with voice or text interaction, and delivers AI-scored feedback — built with the **MERN Stack**.
->
-> Note: the app is branded **"InterviewIQ.AI"** throughout the UI (navbar, page title, footer, checkout). "Intervue" is the repository name.
-
 ---
 
 ## 📌 Table of Contents
