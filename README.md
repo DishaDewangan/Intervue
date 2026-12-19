@@ -1,280 +1,334 @@
-# 🤖 Intervue — AI-Powered Interview Agent
+# Intervue 🚀
 
-![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?style=flat&logo=mongodb)
-![Express](https://img.shields.io/badge/Express.js-Backend-000000?style=flat&logo=express)
-![React](https://img.shields.io/badge/React.js-Frontend-61DAFB?style=flat&logo=react)
-![Node](https://img.shields.io/badge/Node.js-Runtime-339933?style=flat&logo=node.js)
-![Redux](https://img.shields.io/badge/Redux-Toolkit-764ABC?style=flat&logo=redux)
-![Firebase](https://img.shields.io/badge/Firebase-Google%20Auth-FFCA28?style=flat&logo=firebase)
-![Razorpay](https://img.shields.io/badge/Razorpay-Payments-02042B?style=flat&logo=razorpay)
-![Motion](https://img.shields.io/badge/Motion-Animations-0055FF?style=flat&logo=framer)
-![Render](https://img.shields.io/badge/Deployed-Render-46E3B7?style=flat&logo=render)
+### AI Interview Preparation & Career Workspace
 
-> An AI Interview Agent that analyzes your resume, generates personalized interview questions, conducts Technical & HR rounds with voice or text interaction, and delivers AI-scored feedback — built with the **MERN Stack**.
----
+Intervue is a full-stack AI workspace for interview preparation and career growth. Built with **React, Node.js, Express, and MongoDB**, it brings together resume creation and scoring, technical and HR interview practice, answer feedback, interview reports, and personalized roadmaps.
 
-## 📌 Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Project Pipeline](#project-pipeline)
-- [API Endpoints](#api-endpoints)
-- [Setup & Installation](#setup--installation)
-- [Deployment](#deployment)
-- [Key Implementations](#key-implementations)
-- [Known Limitations / Not Yet Implemented](#known-limitations--not-yet-implemented)
-
----
-
-## 📖 Overview
-
-**Intervue** is an AI Interview Agent built with the MERN stack. Users can optionally upload a resume (PDF), which the AI parses to extract role, experience, skills, and projects. Based on the selected role, experience, and interview mode (Technical or HR), the AI generates 5 interview questions with escalating difficulty. Candidates answer by voice (via the Web Speech API) or by typing, each question is timed, and the AI scores every answer on confidence, communication, and correctness. A credit-based system gates interview creation, with additional credits purchasable through Razorpay.
+The application uses a React frontend, an Express API gateway, and backend services for authentication, resumes, interviews, roadmaps, and billing. **LangChain and LangGraph** power AI workflows, **Redis** supports sessions and caching, and **Razorpay** handles payments.
 
 ---
 
 ## ✨ Features
 
-### 👤 For Users
-- Optionally upload a resume in **PDF format** for AI analysis (role, experience, skills, and projects are auto-extracted and pre-filled)
-- Select **role & experience level** so the AI adjusts question difficulty accordingly
-- Receive **5 AI-generated interview questions** with escalating difficulty (easy → easy → medium → medium → hard) and per-question time limits
-- Practice **Technical or HR interview rounds**
-- Answer via **voice (speech-to-text) or typed text**
-- **Timer-based simulation** per question (auto-submits as "not evaluated" if time runs out)
-- Get **AI feedback after every answer**, plus a downloadable PDF report at the end of the session
-- View complete **interview history** and a per-session **analytics dashboard** with a score-by-question performance chart
-- Track current **credit balance** directly from the navbar
-- Purchase **credits via Razorpay** to keep taking interviews
+* 🤖 **AI-powered technical and HR interview practice**
+* 🎤 **Question-by-question interview sessions and answer feedback**
+* 📊 **Scores, strengths, improvement areas, and completed reports**
+* 🕘 **Interview history with completed and in-progress sessions**
+* 📄 **Resume builder, PDF upload, and resume scoring**
+* 🧭 **Personalized career roadmaps and learning resources**
+* 🔐 **Firebase Google sign-in with Redis-backed sessions**
+* 💳 **Interview credits and Razorpay payments**
+* 📈 **Dashboard statistics and performance charts**
+* 🌓 **Persistent light and dark themes**
 
-### 🤖 AI Capabilities
-- **Resume parsing** (pdfjs-dist text extraction) + structured analysis via the **OpenRouter API** (`openai/gpt-4o-mini`)
-- **Context-aware question generation** based on resume content, selected role, experience, and mode
-- **AI Answer Evaluation** — each answer is scored 0–10 on confidence, communication, and correctness, based on the transcribed/typed text, with short natural-language feedback
-- Supports a guided multi-step interview flow (Setup → Interview → Report)
+---
 
-### 🎙️ Interview Modes
-- **HR Interview Mode** — behavioral and communication-based questions
-- **Technical Mode** — role-specific technical questions
-- **Smart Voice Interview** — the AI speaks each question aloud (Web Speech Synthesis) and the candidate can respond by voice (live transcription) or by typing, with a visible countdown timer per question
+## 🏗️ Architecture
 
-> Resume content, when provided, is folded into whichever mode (HR/Technical) you pick — it is not a separate selectable third mode.
+The frontend sends API requests through the gateway. The gateway checks the session cookie for protected requests and routes them to the appropriate service. Services use MongoDB for persistent application data and Redis for sessions and selected cached responses.
 
-### 📊 Reports & Analytics
-- **Downloadable PDF Report** (generated client-side) showing final score, the three skill scores, AI advice, and a per-question table
-- **History dashboard** listing past sessions with role, experience, mode, score, and status
-- **Per-session analytics page** with a score-by-question area chart and per-question feedback breakdown
+```text
+Browser (React)
+      │
+      ▼
+ API Gateway
+      ├── Auth Service ───── Firebase Admin, MongoDB, Redis
+      ├── Resume Service ─── MongoDB, Groq
+      ├── Interview Service ─ MongoDB, Redis, LangGraph, Groq
+      ├── Roadmap Service ── MongoDB, Redis, LangGraph, Groq, YouTube API
+      └── Billing Service ── MongoDB, Razorpay
 
-### 💳 Credit-Based System
-- New users start with **100 free credits**
-- Live credit balance displayed in the navbar at all times
-- Generating a new interview (5 questions) costs **50 credits**, with a minimum balance check before generation
-- Additional credits purchasable via **Razorpay** (Starter Pack: ₹100 → 150 credits, Pro Pack: ₹500 → 650 credits)
+Redis is shared by backend services for sessions and short-lived cached data.
+```
 
-### 🔐 Authentication & Security
-- One-click **Firebase Google Authentication** (client-side popup sign-in; the resulting name/email is sent to the backend to create or fetch the user)
-- **JWT-based middleware** (`isAuth`) protecting interview, user, and payment routes, with the token stored in an HTTP cookie
-- Razorpay payments are verified server-side via HMAC-SHA256 signature check before credits are added
+---
 
-### 🎨 UI / UX
-- Smooth animations with the **Motion** library (the modern package for what was Framer Motion)
-- Clean, responsive design with **Tailwind CSS**
-- Multi-step interview flow (Setup → Voice Interview → Report) with intuitive UX
-- Live interview status panel showing current question count, total questions, and a countdown timer
+## 🤖 AI Workflows
+
+Intervue provides focused AI workflows through its workspace agents:
+
+| Agent | Description |
+|---|---|
+| 📄 **Resume Agent** | Helps create and improve resumes; supports resume upload and scoring |
+| 🎙️ **Interview Agent** | Generates technical or HR interview questions and manages practice sessions |
+| 💬 **Feedback Agent** | Evaluates submitted answers and produces scores, feedback, and improvement suggestions |
+| 🧭 **Roadmap Agent** | Creates a personalized learning roadmap and provides related resources |
+
+### Interview workflow
+
+The interview service uses LangGraph for question generation, answer feedback, and the final summary:
+
+```text
+Start interview
+      │
+      ▼
+Generate questions ──► Save interview session
+                             │
+                             ▼
+                     Submit an answer
+                             │
+                             ▼
+                      Generate feedback
+                       ┌─────┴─────┐
+                       │           │
+                 More questions   Final answer
+                       │           │
+                       └── Continue│
+                                   ▼
+                         Build final report
+```
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| **Frontend** | React.js (Vite), Redux Toolkit, React Router, Tailwind CSS, Motion, Axios, Recharts, react-circular-progressbar |
-| **Backend** | Node.js, Express.js, Mongoose, JWT, Multer |
-| **Database** | MongoDB |
-| **Auth** | Firebase (Google OAuth, client-side only) |
-| **AI** | OpenRouter API — `openai/gpt-4o-mini` (resume parsing, question generation, answer scoring) |
-| **Voice** | Browser Web Speech API — `SpeechSynthesis` for AI questions/feedback, `webkitSpeechRecognition` for transcribing spoken answers (Chromium-based browsers only) |
-| **Reports** | Client-side PDF generation with `jsPDF` + `jspdf-autotable` (no backend PDF endpoint) |
-| **Payments** | Razorpay (order creation + signature-verified credit purchase) |
-| **Deployment** | Render |
+### Frontend
+
+* React 19 with Vite
+* React Router and Redux Toolkit
+* Tailwind CSS
+* Axios
+* Recharts and Monaco Editor
+* Firebase Authentication
+
+### Backend
+
+* Node.js and Express
+* REST API gateway and independent backend services
+* MongoDB with Mongoose
+* Redis with ioredis
+
+### AI & Integrations
+
+* LangChain and Groq
+* LangGraph for interview and roadmap workflows
+* YouTube Data API for roadmap resources
+* Razorpay for payments
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
 
-```
+```text
 Intervue/
-│
-├── server/
-│   ├── controllers/       # auth, user, interview, payment route logic
-│   ├── middlewares/       # isAuth (JWT guard), multer (resume upload)
-│   ├── models/            # Mongoose schemas: User, Interview, Payment
-│   ├── routes/            # auth, user, interview, payment route definitions
-│   ├── config/            # connectDb.js (MongoDB), token.js (JWT signing)
-│   ├── services/          # openRouter.service.js (AI calls), razorpay.service.js
-│   └── index.js           # Server entry point
-│
-├── client/
-│   ├── src/
-│   │   ├── components/    # Navbar, Footer, AuthModel, Step1SetUp, Step2Interview, Step3Report, Timer
-│   │   ├── redux/         # store.js + a single userSlice (holds user + credits)
-│   │   ├── pages/         # Home, Auth, InterviewPage, InterviewHistory, InterviewReport, Pricing
-│   │   ├── utils/         # firebase.js (client Firebase config)
-│   │   └── App.jsx
-│   └── package.json
-│
-└── README.md
+├── backend/
+│   ├── docker-compose.yml       # Local Redis container
+│   ├── gateway/                 # API gateway
+│   ├── services/
+│   │   ├── auth/                # Firebase auth, user sessions, credits
+│   │   ├── billing/             # Razorpay order and payment verification
+│   │   ├── interview/           # Interview sessions, feedback, reports
+│   │   ├── resume/              # Resume upload, generation, and scoring
+│   │   └── roadmap/             # Roadmap generation and resources
+│   └── shared/redis/            # Shared Redis client
+└── frontend/
+    ├── src/
+    │   ├── apis/                # Browser API clients
+    │   ├── components/          # Shared and feature UI
+    │   ├── pages/               # Application pages
+    │   ├── theme/               # Persistent theme settings
+    │   └── App.jsx               # Routes and authentication gates
+    └── README.md                # This guide
 ```
 
 ---
 
-## 🔄 Project Pipeline
+## 🔐 Authentication
 
-```
-User visits Intervue (InterviewIQ.AI)
-       ↓
-Firebase Google Sign-In (popup) → backend issues JWT cookie
-       ↓
-Credit Check — balance shown in navbar, 50 credits required per interview
-       ↓
-┌────────────────────────────────────────────────────────┐
-│  Step 1: Setup                                          │
-│  Select Role & Experience → (Optional) Upload Resume     │
-│  → AI Extracts Role/Experience/Skills/Projects            │
-│                ↓                                         │
-│  Step 2: Interview (HR or Technical)                      │
-│  AI Generates 5 Questions (easy→hard) → Voice or Text     │
-│  → Per-Question Timer → AI Scores Each Answer              │
-│                ↓                                         │
-│  Step 3: Report                                          │
-│  Aggregated Score + Skill Breakdown + Downloadable PDF     │
-│  → Saved to History & Analytics                          │
-└────────────────────────────────────────────────────────┘
-       ↓
-Redux holds the logged-in user (incl. credits) across pages
-       ↓
-MongoDB ← REST API → React UI
-       ↓
-OpenRouter (AI) + Razorpay (Credits) + Firebase (Auth)
-```
+Intervue uses Firebase Authentication for Google sign-in. The auth service verifies Firebase ID tokens with Firebase Admin, creates or finds the user in MongoDB, and stores the session in Redis for seven days. The session ID is sent in an HTTP-only cookie, which the API gateway checks on protected routes.
+
+The flow includes:
+
+* Google sign-in through Firebase in the frontend
+* Firebase ID-token verification by the auth service
+* User lookup or creation in MongoDB
+* Seven-day Redis-backed session creation and logout
+* Gateway middleware for protected API requests
 
 ---
 
-## 🔌 API Endpoints
+## ⚡ Redis
 
-All routes are mounted without an `/api/v1` prefix.
+Redis is used for temporary and cached data, including:
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/google` | — | Create/fetch user from Firebase name+email, issues JWT cookie |
-| GET | `/api/auth/logout` | — | Clear the auth cookie |
-| GET | `/api/user/current-user` | JWT | Get current authenticated user (includes credit balance) |
-| POST | `/api/interview/resume` | JWT | Upload resume (PDF, multipart `resume` field) & get AI analysis |
-| POST | `/api/interview/generate-questions` | JWT | Create a new interview session and generate 5 questions (costs 50 credits) |
-| POST | `/api/interview/submit-answer` | JWT | Submit an answer for a question index & get AI score/feedback |
-| POST | `/api/interview/finish` | JWT | Finalize the interview and compute aggregate scores |
-| GET | `/api/interview/get-interview` | JWT | Get the current user's interview history |
-| GET | `/api/interview/report/:id` | JWT | Get a single interview's detailed report |
-| POST | `/api/payment/order` | JWT | Create a Razorpay order for a credit pack |
-| POST | `/api/payment/verify` | JWT | Verify Razorpay signature and add credits |
-
-> 11 REST API endpoints total across Auth, User, Interview, and Payment routes. There is no separate "download report as PDF" or "get credits" endpoint — the PDF is built client-side, and credit balance comes back as part of `current-user`.
+* User sessions used by the gateway and auth service
+* Cached interview, resume, and roadmap responses
+* Session and data-cache invalidation when user data changes
 
 ---
 
-## ⚙️ Setup & Installation
+## 🐳 Docker
 
-**1. Clone the repository**
-```bash
-git clone https://github.com/DishaDewangan/Intervue.git
-cd Intervue
+The included Docker Compose configuration starts **Redis only**; the application services are run with their npm scripts during local development.
+
+From the repository's `backend` directory:
+
+```powershell
+docker compose up -d redis
 ```
 
-**2. Backend Setup**
-```bash
-cd server
+Redis uses port `6379` by default.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+* Node.js compatible with Vite 8 (Node.js 20.19+ or 22.12+)
+* npm
+* Docker Desktop with Docker Compose, or a separately running Redis instance
+* MongoDB
+* Firebase project credentials
+* Groq API key
+* Razorpay keys for payment features
+* YouTube Data API key for roadmap resources
+
+### 1. Configure environment variables
+
+Set values in the `.env` file for each package. Use your own credentials and do not commit secrets.
+
+**Frontend** — `frontend/.env`:
+
+```dotenv
+VITE_BACKEND_URL=http://localhost:6000
+VITE_FIREBASE_APIKEY=your-firebase-web-api-key
+VITE_RAZORPAY_KEY_ID=your-razorpay-key-id
+```
+
+The Firebase project identifiers are also configured in `frontend/src/utils/firebase.js`; update that configuration when using a different Firebase project.
+
+**Gateway** — `backend/gateway/.env`:
+
+```dotenv
+PORT=6000
+FRONTEND_URL=http://localhost:5173
+AUTH_SERVICE_URL=http://localhost:6001
+RESUME_SERVICE_URL=http://localhost:6002
+INTERVIEW_SERVICE_URL=http://localhost:6003
+ROADMAP_SERVICE_URL=http://localhost:6004
+BILLING_SERVICE_URL=http://localhost:6005
+```
+
+**Backend services** — create one `.env` in each service directory. All services use `PORT` and `MONGODB_URL`. `MONGODB_DNS_SERVERS` is optional.
+
+| Service | Additional environment variables | Default port |
+|---|---|---:|
+| Auth | `REDIS_URL` | 6001 |
+| Resume | `REDIS_URL`, `GROQ_API_KEY`, optional `GROQ_MODEL` | 6002 |
+| Interview | `REDIS_URL`, `GROQ_API_KEY`, optional `GROQ_MODEL` | 6003 |
+| Roadmap | `REDIS_URL`, `GROQ_API_KEY`, `YOUTUBE_API_KEY`, optional `GROQ_MODEL` | 6004 |
+| Billing | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | 6005 |
+
+`GROQ_MODEL` defaults to `openai/gpt-oss-20b`. A local Redis URL is commonly `redis://localhost:6379`.
+
+The auth service loads Firebase Admin credentials from `backend/services/auth/serviceAccountKey.json`. Use your own service-account file and keep it private; never publish it or commit it to source control.
+
+### 2. Install backend dependencies and start Redis
+
+From the repository root:
+
+```powershell
+cd backend
 npm install
+docker compose up -d redis
 ```
 
-Create a `.env` file in the `server/` directory (variable names must match exactly — these are what the code actually reads):
-```env
-PORT=8000
-MONGODB_URL=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret_key
-OPENROUTER_API_KEY=your_openrouter_api_key
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-```
-> Firebase credentials are **not** needed on the backend — Google sign-in is handled entirely client-side, and the backend just receives the resulting name/email.
+### 3. Start backend services
 
-Start the backend:
-```bash
+Run the gateway and each service in separate terminals. Install dependencies once in each package directory. For example:
+
+```powershell
+cd backend\services\auth
+npm install
 npm run dev
 ```
 
-**3. Frontend Setup**
-```bash
-cd client
+Repeat for these service directories:
+
+| Component | Directory | Default port |
+|---|---|---:|
+| API Gateway | `backend\gateway` | 6000 |
+| Authentication | `backend\services\auth` | 6001 |
+| Resume | `backend\services\resume` | 6002 |
+| Interview | `backend\services\interview` | 6003 |
+| Roadmap | `backend\services\roadmap` | 6004 |
+| Billing | `backend\services\billing` | 6005 |
+
+Backend packages provide `npm start` for running without the development watcher.
+
+### 4. Start the frontend
+
+In another terminal from the repository root:
+
+```powershell
+cd frontend
 npm install
-```
-
-Create a `.env` file in the `client/` directory:
-```env
-VITE_FIREBASE_APIKEY=your_firebase_api_key
-VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
-```
-> Only these two variables are read via `import.meta.env`. The backend URL (`http://localhost:8000`) and the rest of the Firebase config (authDomain, projectId, storageBucket, messagingSenderId, appId) are currently hardcoded in `client/src/App.jsx` and `client/src/utils/firebase.js` — update those files directly if you need to point at a different backend or Firebase project.
-
-Start the frontend:
-```bash
 npm run dev
 ```
 
----
-
-## 🚀 Deployment
-
-To deploy your own instance on **Render**:
-1. Create a [Render](https://render.com) account
-2. Connect your GitHub repository
-3. Deploy `server/` and `client/` as separate services, configuring the environment variables listed above on each
-4. Update the hardcoded `ServerUrl` in `client/src/App.jsx` to point to your live backend URL before building the frontend
+Open `http://localhost:5173`. Configure `VITE_BACKEND_URL` to point to the gateway.
 
 ---
 
-## ✅ Key Implementations
+## 🌐 Main Routes
 
-| Feature | Status |
-|---------|--------|
-| Firebase Google Authentication (client-side) | ✅ |
-| JWT cookie + middleware-protected routes | ✅ |
-| Resume upload via Multer (PDF, optional) | ✅ |
-| AI resume parsing (OpenRouter) | ✅ |
-| Role & experience-based question difficulty | ✅ |
-| AI interview question generation (5 fixed questions/session) | ✅ |
-| Smart voice interview (Web Speech Synthesis + Recognition) | ✅ |
-| Timer-based interview simulation | ✅ |
-| AI answer scoring (confidence/communication/correctness from text) | ✅ |
-| Downloadable PDF report (client-side, jsPDF) | ✅ |
-| Interview history & per-session analytics chart | ✅ |
-| Multi-step interview flow | ✅ |
-| Credit-based access system with live balance | ✅ |
-| Razorpay payment integration with signature verification | ✅ |
-| Redux state management (single user slice) | ✅ |
-| Motion-based animations | ✅ |
-| JWT-protected routes | ✅ |
-| Responsive design | ✅ |
+| Route | Page |
+|---|---|
+| `/` and `/home` | Landing page and agent entry points |
+| `/dashboard` | Interview statistics and performance overview |
+| `/interview` | Configure a new practice interview |
+| `/interview/:id` | Active interview |
+| `/interview/:id/report` | Completed report with questions, answers, and feedback |
+| `/interview-history` | Past interview sessions |
+| `/resume` | Resume builder |
+| `/scorer` | Resume scorer |
+| `/roadmap` | Career roadmap builder |
+| `/billing` | Interview-credit billing |
+
+Workspace routes require an authenticated user.
 
 ---
 
-## 👩‍💻 Author
+## 🔌 API Overview
 
-**Disha Dewangan**
-[![GitHub](https://img.shields.io/badge/GitHub-DishaDewangan-black?style=flat&logo=github)](https://github.com/DishaDewangan)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Disha%20Dewangan-blue?style=flat&logo=linkedin)](https://www.linkedin.com/in/disha-dewangan-9a0071291/)
-[![LeetCode](https://img.shields.io/badge/LeetCode-DishaDewangan-orange?style=flat&logo=leetcode)](https://leetcode.com/DishaDewangan/)
+Browser requests go through the gateway at `VITE_BACKEND_URL`.
+
+| Endpoint prefix | Purpose |
+|---|---|
+| `/api/auth` | Login, logout, and interview-credit operations |
+| `/api/resume` | Upload and retrieve resumes |
+| `/api/interview` | Start sessions, submit answers, list interviews, and retrieve reports |
+| `/api/roadmap` | Generate and retrieve roadmaps |
+| `/api/billing` | Create and verify Razorpay payments |
+| `/api/me` | Retrieve the current authenticated user |
 
 ---
 
-If this project helped you, consider giving it a ⭐!
+## 🧪 Development Checks
+
+From `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+```
+
+The backend services have development and start scripts; a backend automated test suite is not currently configured.
+
+---
+
+## 🎯 Project Highlights
+
+| Area | Implementation |
+|---|---|
+| Architecture | API gateway and focused backend services |
+| Interview practice | Technical and HR sessions with saved answers |
+| AI orchestration | LangChain and LangGraph workflows |
+| Application data | MongoDB with Mongoose |
+| Sessions and caching | Redis |
+| Authentication | Firebase Google sign-in and gateway session checks |
+| Resume tools | Resume creation, PDF upload, and scoring |
+| Career growth | AI roadmaps and YouTube learning resources |
+| Payments | Razorpay order creation and verification |
+| User experience | Interview history and persistent light/dark themes |
